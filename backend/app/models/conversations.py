@@ -56,6 +56,13 @@ class Message(Base):
         primary_key = True,
         default=uuid4
     )
+
+    conversation_id: Mapped[UUID] = mapped_column(
+        ForeignKey("conversations.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
     role: Mapped[str] = mapped_column(
         String(20),
         nullable=False

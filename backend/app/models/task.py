@@ -52,12 +52,25 @@ class Task(Base):
             values_callable = lambda enum: [e.value for e in enum],
             create_constraint = True
         ),
-        default = TaskStatus.PENDING,
+        default = TaskPriority.MEDIUM,
         nullable=False
     )
 
+    status: Mapped[TaskStatus] = mapped_column(
+        SAEnum(
+            TaskStatus,
+            name="task_status",
+            native_enum=False,
+            values_callable = lambda enum: [e.value for e in enum],
+            create_constraint = True
+        ),
+        default = TaskStatus.PENDING,
+        nullable=False,
+        index=True
+    )
+
     source_email_message_id: Mapped[str| None] = mapped_column(
-        String(225),
+        String(255),
         nullable=True
     )
 
@@ -66,10 +79,6 @@ class Task(Base):
         server_default = func.now()
     )
 
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True),
-        server_default = func.now()
-    )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

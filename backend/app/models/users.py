@@ -48,3 +48,18 @@ class User(Base):
         back_populates = "user",
         cascade = "all, delete-orphan"
     )
+
+    email_sync_states: Mapped[list["EmailSyncState"]] = relationship(
+    back_populates="user",
+    cascade="all, delete-orphan"
+    )
+
+    processed_emails: Mapped[list["ProcessedEmail"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
+
+    tool_executions: Mapped[list["ToolExecution"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan"
+    )
