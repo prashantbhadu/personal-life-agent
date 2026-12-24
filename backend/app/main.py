@@ -7,6 +7,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.database.session import get_db
 from backend.app.api.v1.task import router as task_router
+from backend.app.api.v1.conversation import router as conversation_router
 app = FastAPI(
     title = "Personal Life Management Agent",
     description = "An AI-powered personal productivity assitant",
@@ -17,6 +18,13 @@ app.include_router(
     prefix="/api/v1/tasks",
     tags=["Tasks"],
 )
+
+app.include_router(
+    conversation_router,
+    prefix="/api/v1/conversations",
+    tags=["Conversations"],
+)
+
 class HealthResponse(BaseModel):
     status: str
     service: str

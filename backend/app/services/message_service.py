@@ -53,7 +53,7 @@ class MessageService:
                 content=content,
                 extra_data=extra_data,
             )
-
+            await db.refresh(message, attribute_names=["created_at"])
             # Update conversation timestamp
             conversation.updated_at = message.created_at
 
