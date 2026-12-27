@@ -2,7 +2,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.database.session import get_db
-from backend.app.schemas.task import TaskCreate, TaskResponse
+from backend.app.schemas.task import TaskCreate, TaskResponse, TaskUpdate
 from backend.app.services.task_service import(
     task_service,
     TaskNotFoundError,
@@ -85,6 +85,30 @@ async def complete_task(
             status_code = status.HTTP_404_NOT_FOUND,
             detail = "Task not found"
         )
+
+
+@router.patch("/{task_id}", response_model=TaskResponse)
+async def update_task(
+    task_id: UUID,
+    task_data: TaskUpdate,
+    db: AsyncSession = Depends(get_db),
+    user_id: UUID = Depends(get_dev_user_id),
+):
+    try:
+        return await task_service.update_task(
+            db=db,
+            task_id=task_id,
+            user_id=user_id,
+            update_data=task_data,
+        )
+
+    except TaskNotFoundError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Task not found",
+        )
+
+
 
 @router.delete(
     "/{task_id}",

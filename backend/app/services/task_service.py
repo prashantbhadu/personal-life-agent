@@ -17,21 +17,36 @@ class TaskService:
         self,
         db: AsyncSession,
         user_id: UUID,
-        task_data: TaskCreate
+        task_data: TaskCreate,
+        *,
+        auto_commit: bool = True,
     ):
-       data = task_data.model_dump()
-       try:
+
+        data = task_data.model_dump()
+
+        try:
             task = await self.repository.create(
                 db=db,
-                user_id = user_id,
-                task_data=data
+                user_id=user_id,
+                task_data=data,
             )
-            await db.commit()
+
+            if auto_commit:
+                await db.commit()
+            else:
+                await db.flush()
+
             await db.refresh(task)
+
             return task
-       except Exception:
-           await db.rollback()
-           raise
+
+        except Exception:
+            if auto_commit:
+                await db.rollback()
+
+            raise
+
+
     async def get_task(
         self,
         db: AsyncSession,
@@ -66,16 +81,19 @@ class TaskService:
         db: AsyncSession,
         task_id: UUID,
         user_id: UUID,
-        update_data: TaskUpdate
+        update_data: TaskUpdate,
+        *,
+        auto_commit: bool = True,
     ):
+
         task = await self.get_task(
             db=db,
-            task_id = task_id,
-            user_id = user_id
+            task_id=task_id,
+            user_id=user_id,
         )
 
         data = update_data.model_dump(
-            exclude_unset = True
+            exclude_unset=True
         )
 
         if not data:
@@ -85,17 +103,25 @@ class TaskService:
             updated_task = await self.repository.update(
                 db=db,
                 task=task,
-                update_data=data
+                update_data=data,
             )
 
-            await db.commit()
+            if auto_commit:
+                await db.commit()
+            else:
+                await db.flush()
+
             await db.refresh(updated_task)
 
             return updated_task
 
         except Exception:
-            await db.rollback()
-            raise                    
+            if auto_commit:
+                await db.rollback()
+
+            raise   
+        
+                
     async def complete_task(
         self,
         db: AsyncSession,
@@ -135,11 +161,18 @@ class TaskService:
         task_id: UUID,
         user_id: UUID
     ):
-        try:
-            task = await self.repository.delete(
+        task = await self.get_task(
                 db=db,
-                task=task
+                task_id=task_id,
+                user_id = user_id
+
             )
+        try:
+            await self.repository.delete(
+            db=db,
+            task=task
+        )
+
             await db.commit()
         except Exception:
             await db.rollback()
