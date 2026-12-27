@@ -112,7 +112,7 @@ class TaskService:
             return task
 
         try:
-            updated_task = await self.repository.updated(
+            updated_task = await self.repository.update(
                 db=db,
                 task=task,
                 update_data={

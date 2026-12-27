@@ -8,10 +8,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.app.database.session import get_db
 from backend.app.api.v1.task import router as task_router
 from backend.app.api.v1.conversation import router as conversation_router
+from backend.app.api.v1.approval import router as approval_router
 app = FastAPI(
     title = "Personal Life Management Agent",
     description = "An AI-powered personal productivity assitant",
     version = "0.1.0"
+)
+app.include_router(
+    approval_router,
+    prefix="/api/v1/approvals",
+    tags=["Approvals"],
 )
 app.include_router(
     task_router,
