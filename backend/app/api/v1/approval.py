@@ -26,6 +26,10 @@ from backend.app.services.approval_service import (
     ApprovalExpiredError,
     ConversationNotFoundError,
 )
+from backend.app.services.action_execution_service import (
+    action_execution_service,
+    ApprovalNotApprovedError,
+)
 
 
 router = APIRouter()
@@ -190,3 +194,40 @@ async def reject_approval(
             status_code=status.HTTP_410_GONE,
             detail=str(exc),
         )
+
+# 6. Execute approved action
+
+@router.post(
+    "/{approval_id}/execute",
+    response_model=ApprovalResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def execute_approval(
+    approval_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    user_id: UUID = Depends(get_dev_user_id),
+):
+    try:
+        return await action_execution_service.execute_approval(
+            db=db,
+            approval_id=approval_id,
+            user_id=user_id,
+        )
+
+    except ApprovalNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=str(exc),
+        )
+
+    except ApprovalNotApprovedError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        )
+
+    except ApprovalExpiredError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_410_GONE,
+            detail=str(exc),
+        )        
